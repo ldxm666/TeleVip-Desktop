@@ -24,6 +24,36 @@ inline FailureKind classify_http(bool refresh, std::uint32_t status, std::string
     return FailureKind::Transient;
 }
 
+inline bool should_retry_direct_winhttp(std::uint32_t winhttp_error) noexcept {
+    switch (winhttp_error) {
+    case 12002: // ERROR_WINHTTP_TIMEOUT
+    case 12007: // ERROR_WINHTTP_NAME_NOT_RESOLVED
+    case 12015: // ERROR_WINHTTP_LOGIN_FAILURE
+    case 12017: // ERROR_WINHTTP_OPERATION_CANCELLED
+    case 12029: // ERROR_WINHTTP_CANNOT_CONNECT
+    case 12030: // ERROR_WINHTTP_CONNECTION_ERROR
+    case 12031: // ERROR_WINHTTP_RESEND_REQUEST / RESET
+    case 12152: // ERROR_WINHTTP_INVALID_SERVER_RESPONSE
+    case 12175: // ERROR_WINHTTP_SECURE_FAILURE
+    case 12178: // ERROR_WINHTTP_AUTO_PROXY_SERVICE_ERROR
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Compute a bounded local lease duration (seconds) from a signed expiry epoch.
+// Preferring the TLS-authenticated HTTP Date header as `reference_now` makes
+// validation immune to Windows clock drift while still rejecting expired or
+// out-of-range leases fail-closed.
+inline std::uint64_t compute_lease_seconds(
+    std::uint64_t expires, std::uint64_t reference_now, std::uint64_t max_lease_seconds = 86400) noexcept {
+    if (reference_now == 0 || expires <= reference_now) return 0;
+    const auto delta = expires - reference_now;
+    if (delta > max_lease_seconds + 600) return 0;
+    return std::min<std::uint64_t>(delta, max_lease_seconds);
+}
+
 struct RenewalDecision {
     bool terminal = false;
     unsigned delay_seconds = 60;

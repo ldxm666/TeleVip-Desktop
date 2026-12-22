@@ -744,8 +744,13 @@ void App::set_status(StatusKind kind, DWORD pid, const std::wstring& name) {
 }
 
 std::wstring App::status_text() const {
-    if (license_features_.paused())
+    if (license_features_.paused()) {
+#ifdef TV_CLOUD_BUILD
+        if (license::rejected())
+            return i18n_.is_zh() ? L"授权已失效 · 请重新激活卡密" : L"License invalid · please reactivate";
+#endif
         return i18n_.is_zh() ? L"授权连接恢复中 · 已保留开关" : L"Reconnecting · preferences kept";
+    }
     std::unordered_map<std::wstring, std::wstring> values;
     values[L"pid"] = std::to_wstring(status_pid_);
     values[L"name"] = status_name_;
@@ -768,7 +773,12 @@ std::wstring App::status_text() const {
 }
 
 Color App::status_color() const {
-    if (license_features_.paused()) return palette_.warning;
+    if (license_features_.paused()) {
+#ifdef TV_CLOUD_BUILD
+        if (license::rejected()) return palette_.danger;
+#endif
+        return palette_.warning;
+    }
     switch (status_) {
     case StatusKind::Injected: return palette_.success;
     case StatusKind::Injecting:
@@ -3275,3 +3285,11 @@ void App::layout_toast() {
 }
 
 } // namespace tv
+
+
+
+
+
+
+
+

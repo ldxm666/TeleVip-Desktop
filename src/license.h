@@ -4,6 +4,7 @@
 namespace tv::license {
 bool startup(HINSTANCE instance, int argc, wchar_t** argv, bool& probe);
 bool authorized();
+bool rejected();
 std::wstring hook_path();
 std::wstring status_text();
 void request_refresh();

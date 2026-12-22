@@ -16,14 +16,29 @@
 
 namespace tv::license {
 namespace {
-constexpr wchar_t kHost[] = L"47-109-49-93.sslip.io";
-constexpr INTERNET_PORT kPort = 21116;
-constexpr wchar_t kPrefix[] = L"/televip/api/client/";
+struct Endpoint {
+    const wchar_t* host;
+    INTERNET_PORT port;
+    const wchar_t* prefix;
+};
+// Endpoint 0: Cloudflare Tunnel (relay.ldxm666.icu:443 -> nginx:8110 -> licensing:17361)
+// Endpoint 1: Dedicated Cloudflare Tunnel domain (televip.ldxm666.icu:443, ready once Zero Trust route is added)
+// Endpoint 2: Direct Alibaba Cloud backup (47-109-49-93.sslip.io:21116 -> nginx -> licensing:17361)
+constexpr Endpoint kEndpoints[] = {
+    {L"relay.ldxm666.icu",     443,   L"/televip/api/client/"},
+    {L"televip.ldxm666.icu",   443,   L"/televip/api/client/"},
+    {L"47-109-49-93.sslip.io", 21116, L"/televip/api/client/"},
+};
+constexpr size_t kEndpointCount = sizeof(kEndpoints) / sizeof(kEndpoints[0]);
+constexpr unsigned kHealthyHeartbeatSeconds = 300;
+constexpr uint64_t kMaxLeaseSeconds = 86400;
 constexpr UINT kCompleted = WM_APP + 173;
 std::mutex mutex;
 std::condition_variable wake;
 std::thread heartbeat;
 std::atomic<bool> stop{false};
+std::atomic<bool> auth_rejected{false};
+std::atomic<size_t> active_endpoint{0};
 bool refresh_requested = false;
 std::atomic<ULONGLONG> deadline{0};
 std::wstring verified_path, message = L"尚未验证卡密";
@@ -124,20 +139,51 @@ std::wstring saved_card() {
     return value;
 }
 
-bool post(const wchar_t* route, const std::string& body, const std::string& bearer,
-          std::vector<BYTE>& output, std::wstring& error, size_t maximum = 16384,
-          RequestFailure* failure = nullptr) {
+void cleanup_stale_hooks() {
+    std::error_code ec;
+    const auto dir = directory();
+    for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
+        if (ec || !entry.is_regular_file()) continue;
+        const auto name = entry.path().filename().wstring();
+        if (name.rfind(L"hook_", 0) == 0 && name.size() > 9 &&
+            _wcsicmp(name.c_str() + name.size() - 4, L".dll") == 0) {
+            // Unlocked stale hook files from previous runs are removed; any file
+            // currently mapped into Telegram stays untouched by the OS.
+            DeleteFileW(entry.path().c_str());
+        }
+    }
+}
+
+uint64_t query_server_epoch(HINTERNET request) {
+    SYSTEMTIME st{};
+    DWORD size = sizeof(st);
+    if (!WinHttpQueryHeaders(request, WINHTTP_QUERY_DATE | WINHTTP_QUERY_FLAG_SYSTEMTIME,
+        WINHTTP_HEADER_NAME_BY_INDEX, &st, &size, WINHTTP_NO_HEADER_INDEX)) return 0;
+    FILETIME ft{};
+    if (!SystemTimeToFileTime(&st, &ft)) return 0;
+    ULARGE_INTEGER ui{};
+    ui.LowPart = ft.dwLowDateTime;
+    ui.HighPart = ft.dwHighDateTime;
+    constexpr uint64_t kEpochDiff = 116444736000000000ULL;
+    if (ui.QuadPart <= kEpochDiff) return 0;
+    return (ui.QuadPart - kEpochDiff) / 10000000ULL;
+}
+
+bool post_attempt(const Endpoint& endpoint, bool direct, const wchar_t* route,
+                  const std::string& body, const std::string& bearer,
+                  std::vector<BYTE>& output, std::wstring& error, size_t maximum,
+                  RequestFailure* failure, uint64_t* server_epoch, bool& definitive_api_reply) {
+    definitive_api_reply = false;
     if (failure) *failure = {};
-#ifdef TV_LICENSE_TESTING
-    if (test_offline) { error = L"Isolated test: temporary network outage"; return false; }
-#endif
-    Internet internet(WinHttpOpen(L"TeleVipNative/Cloud-1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    if (server_epoch) *server_epoch = 0;
+    const DWORD access = direct ? WINHTTP_ACCESS_TYPE_NO_PROXY : WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY;
+    Internet internet(WinHttpOpen(L"TeleVipNative/Cloud-2", access,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0));
     if (!internet.value) { error = L"无法初始化安全连接"; return false; }
-    WinHttpSetTimeouts(internet.value, 8000, 8000, 15000, 15000);
-    Internet connection(WinHttpConnect(internet.value, kHost, kPort, 0));
+    WinHttpSetTimeouts(internet.value, 6000, 6000, 12000, 12000);
+    Internet connection(WinHttpConnect(internet.value, endpoint.host, endpoint.port, 0));
     if (!connection.value) { error = L"无法连接授权服务器"; return false; }
-    const std::wstring path = std::wstring(kPrefix) + route;
+    const std::wstring path = std::wstring(endpoint.prefix) + route;
     Internet request(WinHttpOpenRequest(connection.value, L"POST", path.c_str(), nullptr,
         WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE));
     if (!request.value) { error = L"无法创建验证请求"; return false; }
@@ -148,8 +194,9 @@ bool post(const wchar_t* route, const std::string& body, const std::string& bear
     if (!WinHttpSendRequest(request.value, headers.c_str(), static_cast<DWORD>(headers.size()),
         (LPVOID)body.data(), static_cast<DWORD>(body.size()), static_cast<DWORD>(body.size()), 0) ||
         !WinHttpReceiveResponse(request.value, nullptr)) {
-        error = L"服务器安全连接失败（" + std::to_wstring(GetLastError()) + L"）";
-        if (failure) failure->winhttp = GetLastError();
+        const DWORD last_err = GetLastError();
+        error = L"服务器安全连接失败（" + std::to_wstring(last_err) + L"）";
+        if (failure) failure->winhttp = last_err;
         return false;
     }
     DWORD status = 0, size = sizeof(status);
@@ -159,6 +206,7 @@ bool post(const wchar_t* route, const std::string& body, const std::string& bear
         error = L"无法读取授权服务器状态";
         return false;
     }
+    if (server_epoch) *server_epoch = query_server_epoch(request.value);
     if (failure) {
         failure->http = status;
         wchar_t retry[64]{};
@@ -175,7 +223,11 @@ bool post(const wchar_t* route, const std::string& body, const std::string& bear
     output.clear();
     for (;;) {
         BYTE buffer[8192]; DWORD received = 0;
-        if (!WinHttpReadData(request.value, buffer, sizeof(buffer), &received)) { error = L"下载中断，请重试"; return false; }
+        if (!WinHttpReadData(request.value, buffer, sizeof(buffer), &received)) {
+            if (failure) failure->winhttp = GetLastError();
+            error = L"下载中断，请重试";
+            return false;
+        }
         if (!received) break;
         if (output.size() + received > maximum) { error = L"服务器响应超出允许大小"; return false; }
         output.insert(output.end(), buffer, buffer + received);
@@ -183,13 +235,57 @@ bool post(const wchar_t* route, const std::string& body, const std::string& bear
     if (status != 200) {
         const std::string response(output.begin(), output.end());
         const auto explanation = json_string_member(response, "message");
-        if (failure) failure->kind = classify_http(_wcsicmp(route, L"refresh") == 0, status,
-            json_string_member(response, "reason"));
+        const auto reason = json_string_member(response, "reason");
+        // Only treat 400/401/403/409/429 with an actual JSON API message/reason as
+        // a definitive licensing backend answer; HTML 403/404/5xx from proxies or
+        // unrouted tunnel hostnames fail over cleanly to the next endpoint.
+        definitive_api_reply = (status == 400 || status == 401 || status == 403 || status == 409 || status == 429)
+            && (!explanation.empty() || !reason.empty());
+        if (failure) {
+            failure->kind = definitive_api_reply
+                ? classify_http(_wcsicmp(route, L"refresh") == 0, status, reason)
+                : FailureKind::Transient;
+        }
         error = explanation.empty() ? L"验证失败（HTTP " + std::to_wstring(status) + L"）" : utf8_to_wide(explanation);
         return false;
     }
     if (failure) failure->kind = FailureKind::None;
     return true;
+}
+
+bool post(const wchar_t* route, const std::string& body, const std::string& bearer,
+          std::vector<BYTE>& output, std::wstring& error, size_t maximum = 16384,
+          RequestFailure* failure = nullptr, uint64_t* server_epoch = nullptr) {
+    if (failure) *failure = {};
+    if (server_epoch) *server_epoch = 0;
+#ifdef TV_LICENSE_TESTING
+    if (test_offline) { error = L"Isolated test: temporary network outage"; return false; }
+#endif
+    const size_t start = active_endpoint.load(std::memory_order_relaxed) % kEndpointCount;
+    for (size_t offset = 0; offset < kEndpointCount; ++offset) {
+        const size_t idx = (start + offset) % kEndpointCount;
+        bool definitive = false;
+        if (post_attempt(kEndpoints[idx], false, route, body, bearer, output, error, maximum, failure, server_epoch, definitive)) {
+            active_endpoint.store(idx, std::memory_order_relaxed);
+            return true;
+        }
+        if (definitive) {
+            active_endpoint.store(idx, std::memory_order_relaxed);
+            return false;
+        }
+        // System proxy / Clash node hiccup? Immediately retry direct (NO_PROXY) on the same endpoint.
+        if (failure && failure->http == 0 && should_retry_direct_winhttp(failure->winhttp)) {
+            if (post_attempt(kEndpoints[idx], true, route, body, bearer, output, error, maximum, failure, server_epoch, definitive)) {
+                active_endpoint.store(idx, std::memory_order_relaxed);
+                return true;
+            }
+            if (definitive) {
+                active_endpoint.store(idx, std::memory_order_relaxed);
+                return false;
+            }
+        }
+    }
+    return false;
 }
 
 bool signature_valid(const std::vector<BYTE>& payload, const std::vector<BYTE>& signature) {
@@ -226,10 +322,11 @@ bool authorize(const std::wstring& card, bool refresh, std::wstring& error, Requ
     }
     std::string bearer;
     { std::lock_guard<std::mutex> lock(mutex); bearer = session_token; }
-    const std::string body = "{\"hook_revision\":\"20261111.1\",\"device_id\":\"" + device + "\",\"nonce\":\"" + challenge + "\"" +
+    const std::string body = "{\"hook_revision\":\"20261222.1\",\"lease_version\":2,\"device_id\":\"" + device + "\",\"nonce\":\"" + challenge + "\"" +
         (refresh ? "}" : ",\"card_key\":\"" + key + "\"}");
     std::vector<BYTE> response;
-    if (!post(refresh ? L"refresh" : L"activate", body, refresh ? bearer : "", response, error, 16384, failure)) return false;
+    uint64_t server_epoch = 0;
+    if (!post(refresh ? L"refresh" : L"activate", body, refresh ? bearer : "", response, error, 16384, failure, &server_epoch)) return false;
     if (failure) failure->kind = FailureKind::InvalidResponse;
     const std::string json(response.begin(), response.end());
     const auto payload = unbase64(json_string_member(json, "payload"));
@@ -241,9 +338,10 @@ bool authorize(const std::wstring& card, bool refresh, std::wstring& error, Requ
         !is_hex(fields[4]) || !is_hex(fields[6]) || !is_hex(fields[7])) { error = L"授权响应与本次请求不匹配"; return false; }
     uint64_t expires = 0, bytes = 0;
     try { expires = std::stoull(fields[3]); bytes = std::stoull(fields[5]); } catch (...) { error = L"授权响应格式无效"; return false; }
-    const auto current = now_ms() / 1000;
-    if (expires <= current || expires > current + 330 || bytes < 512 || bytes > 16 * 1024 * 1024) { error = L"授权已到期或本机时间不准确"; return false; }
-    const auto lease_end = GetTickCount64() + (expires - current) * 1000;
+    const uint64_t reference_now = server_epoch != 0 ? server_epoch : (now_ms() / 1000);
+    const uint64_t lease_seconds = compute_lease_seconds(expires, reference_now, kMaxLeaseSeconds);
+    if (lease_seconds == 0 || bytes < 512 || bytes > 16 * 1024 * 1024) { error = L"授权已到期或本机时间不准确"; return false; }
+    const auto lease_end = GetTickCount64() + lease_seconds * 1000ULL;
     bool have_module = false;
     { std::lock_guard<std::mutex> lock(mutex); have_module = locked_hook != INVALID_HANDLE_VALUE && !verified_path.empty(); }
     if (!refresh && !have_module) {
@@ -275,6 +373,7 @@ bool authorize(const std::wstring& card, bool refresh, std::wstring& error, Requ
         if (!refresh) recovery_card = utf8_to_wide(key);
         session_token = fields[7]; message = L"云端验证成功 · 已绑定当前设备";
     }
+    auth_rejected = false;
     deadline = lease_end;
     if (failure) failure->kind = FailureKind::None;
     return true;
@@ -296,14 +395,18 @@ void trace_renewal(const char* event, const RequestFailure& failure = {}, unsign
 
 bool renew(std::wstring& error, RequestFailure& failure) {
     if (authorize({}, true, error, &failure)) return true;
-    if (failure.kind != FailureKind::SessionLost) return false;
-    // An expired short token is not an expired card. Prove the original card again.
+    // Try re-authenticating with the original bound card on BOTH SessionLost (401)
+    // and Rejected (403 on /refresh) before declaring the card permanently invalid,
+    // so server restarts / session resets / card re-enables self-heal automatically.
+    if (failure.kind != FailureKind::SessionLost && failure.kind != FailureKind::Rejected) return false;
     std::wstring card;
     { std::lock_guard<std::mutex> lock(mutex); card = recovery_card; }
     if (card.empty()) card = saved_card();
     if (card.empty()) {
-        failure.kind = FailureKind::RestartRequired;
-        error = L"无法读取已保存卡密，请重新启动并授权";
+        if (failure.kind == FailureKind::SessionLost) {
+            failure.kind = FailureKind::RestartRequired;
+            error = L"无法读取已保存卡密，请重新启动并授权";
+        }
         return false;
     }
     trace_renewal("session_reauthenticate", failure);
@@ -313,10 +416,10 @@ bool renew(std::wstring& error, RequestFailure& failure) {
 }
 
 void start_heartbeat() {
-    { std::lock_guard<std::mutex> lock(mutex); stop = false; refresh_requested = false; }
+    { std::lock_guard<std::mutex> lock(mutex); stop = false; refresh_requested = false; auth_rejected = false; }
     heartbeat = std::thread([] {
         RenewalPolicy policy;
-        unsigned delay = 60;
+        unsigned delay = kHealthyHeartbeatSeconds;
         for (;;) {
             {
                 std::unique_lock<std::mutex> lock(mutex);
@@ -327,17 +430,20 @@ void start_heartbeat() {
             std::wstring error;
             RequestFailure failure;
             if (renew(error, failure)) {
-                policy.succeeded(); delay = 60;
+                policy.succeeded(); delay = kHealthyHeartbeatSeconds;
                 trace_renewal("renewed", failure);
                 continue;
             }
             const auto decision = policy.failed(failure.kind, failure.retry_after);
             // Only an authenticated, explicit card rejection revokes the current signed lease.
-            if (failure.kind == FailureKind::Rejected) deadline = 0;
+            if (failure.kind == FailureKind::Rejected) {
+                auth_rejected = true;
+                deadline = 0;
+            }
             {
                 std::lock_guard<std::mutex> lock(mutex);
                 if (failure.kind == FailureKind::Rejected)
-                    message = L"卡密已到期、被停用或设备不匹配，请重新授权";
+                    message = error.empty() ? L"卡密已到期、被停用或设备不匹配，请重新授权" : error;
                 else if (failure.kind == FailureKind::RestartRequired) message = error;
                 else message = authorized() ? L"授权连接暂时中断，正在自动重试"
                     : L"授权服务器暂不可达，功能暂停；连接恢复后将自动恢复原开关";
@@ -690,6 +796,8 @@ LRESULT CALLBACK activation_proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
 
 bool authorized() { return deadline.load() > GetTickCount64(); }
 
+bool rejected() { return auth_rejected.load(); }
+
 std::wstring hook_path() {
     if (!authorized()) return {};
     std::lock_guard<std::mutex> lock(mutex);
@@ -724,6 +832,7 @@ void shutdown() {
 bool startup(HINSTANCE instance, int argc, wchar_t** argv, bool& probe) {
     probe = argc >= 2 && _wcsicmp(argv[1], L"--license-check") == 0;
     device = machine_id();
+    cleanup_stale_hooks();
     if (probe) {
         persist_card = false;
         if (argc != 4) return false;

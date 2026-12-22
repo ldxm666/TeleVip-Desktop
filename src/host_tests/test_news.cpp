@@ -13,7 +13,7 @@ int main() {
     for (const auto* url : {"http://github.com/ldxm666/TeleVip-Desktop/releases/latest", "https://github.com.evil.test/ldxm666/TeleVip-Desktop/releases/latest",
         "https://github.com/ldxm666/TeleVip-Desktop/releases/latest?redirect=evil", "file:///C:/evil.exe", "https://github.com/other/repo/releases/latest"})
         assert(!news::official_release(url));
-    const std::string json = R"({"schema":"televip-news-1","revision":"1794000000000","published_at":"1794000000","version":"2026.11.12.1","update_url":"https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.11.12.1","announcement_id":"notice-1","title_zh":"公告","body_en":"Hello\nworld"})";
+    const std::string json = R"({"schema":"televip-news-1","revision":"1794000000000","published_at":"1794000000","version":"2027.1.1.1","update_url":"https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2027.1.1.1","announcement_id":"notice-1","title_zh":"公告","body_en":"Hello\nworld"})";
     const auto m = news::parse(json); assert(m && m->has_update() && m->has_announcement());
     assert(m->body_en == "Hello\nworld");
     assert(!news::parse("{}")); assert(!news::parse(std::string(12001, 'x')));

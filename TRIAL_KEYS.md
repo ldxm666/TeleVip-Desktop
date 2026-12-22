@@ -1,28 +1,136 @@
 # 免费体验卡密 / Free trial keys
 
-**首批 100 张 · 一天体验 · 无需先加入群组 / 100 public keys · One-day trials · No group required**
+**2026-12-22 新增：100 张 7 天周卡 · 无需先加入群组 / 100 new 7-day weekly keys · No group required**
 
-发布日期 / Published: **2026-11-07（Asia/Shanghai, UTC+8）**
+发布日期 / Published: **2026-12-22（Asia/Shanghai, UTC+8）**
 
 ## 领取与使用
 
-1. [下载 Windows x64 正式版](https://github.com/ldxm666/TeleVip-Desktop/releases/latest)，完整解压。
-2. 从下表任选一张卡密，复制到客户端“云端授权”页面。
-3. 首次成功激活起 **24 小时**有效，绑定首次激活的 Windows 设备；有效期内同一设备可以重复验证。
+1. 前往 [v2026.12.22.1 正式版发布页](https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.12.22.1) 下载 `TeleVip-Desktop-Windows-x64-v2026.12.22.1.zip` 并完整解压（同页也提供配套的 **Telegram Desktop 7.3.5 x64** 安装包与便携版）。
+2. 从下表任选一张周卡卡密，复制到客户端「云端授权」页面激活。
+3. 首次成功激活起 **7 天（168 小时）** 有效，绑定首次激活的 Windows 设备；有效期内同一设备可随时重启与自动续期，支持 24 小时签名租约与 Cloudflare 隧道连接。
 
-**先到先得，请每人只使用一张。** 这是共享公开列表，一张卡只能绑定一台设备。若提示已绑定或已失效，请换一张；表格不会实时标记已领取状态。发布前已确认 100 张均未激活。
+**先到先得，请每人只使用一张。** 这是共享公开列表，一张卡只能绑定一台设备。若提示已绑定或已失效，请换下一张；表格不会实时标记已领取状态。发布前已验证全部 100 张均处于未使用、支持同设备重复验证的状态。
 
-本批卡密独立于机器人库存。领完后，可加入[发布频道](https://t.me/MapAdkillerr)，再私聊[免费卡密机器人](https://t.me/TeleVip_ldxm666_bot)发送 `/checkin`，按机器人规则领取每日体验卡。
+领完后，可加入 [发布频道](https://t.me/MapAdkillerr) 关注后续补货与更新通知。
 
 ## Claim and use
 
-1. [Download the stable Windows x64 release](https://github.com/ldxm666/TeleVip-Desktop/releases/latest) and extract the ZIP completely.
-2. Copy one key from the table into the app's cloud activation screen.
-3. Each key lasts **24 hours from its first successful activation** and binds to that Windows device. The same device may reverify while the key is valid.
+1. Open the [v2026.12.22.1 stable release](https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.12.22.1), download `TeleVip-Desktop-Windows-x64-v2026.12.22.1.zip`, and extract it completely (official **Telegram Desktop 7.3.5 x64** installer & portable archives are also attached on the same release page).
+2. Copy one weekly key from the table below into the app's cloud activation screen.
+3. Each key lasts **7 days (168 hours) from first activation** and binds to that Windows device. The same device can restart and renew seamlessly throughout its validity period (24-hour signed lease via Cloudflare Tunnel).
 
-**First come, first served; please use only one key per person.** This is a shared public list, not a private reservation. Each key binds to one device. If a key is already bound or expired, choose another. The table does not update claim status in real time. All 100 keys were verified unactivated before publication.
+**First come, first served; please use only one key per person.** Each key binds to one Windows device. If a key is already claimed, pick another one. All 100 weekly keys were verified unactivated and enabled for same-device renewal before publication.
 
-This batch is separate from the bot inventory. For further daily trial keys, join the [release channel](https://t.me/MapAdkillerr) and send `/checkin` privately to the [free-key bot](https://t.me/TeleVip_ldxm666_bot), subject to its rules and available stock.
+## 100 张 7 天周卡列表（2026-12-22 批次） / 100 Weekly Keys (7-Day Batch)
+
+| 编号 / No. | 7 天周卡卡密 / Weekly key (7 days) |
+| --- | --- |
+| 001 | `CD4B1B7F9DB5FA64D093A880` |
+| 002 | `19294C9E51C36E2CF9F65D5F` |
+| 003 | `44A5A25222E3D90337696090` |
+| 004 | `3AF5DAC3E12A0304CF911555` |
+| 005 | `2752C4656E83DE46481229DE` |
+| 006 | `1C00AFAEAAF3CD4A34637071` |
+| 007 | `F3F16C40ACB2568F55DACC4D` |
+| 008 | `D36BB3846C0E5EC9400CC288` |
+| 009 | `948115C956EEC1527C5CAD3C` |
+| 010 | `A969CF85FF887D5D0BA608D5` |
+| 011 | `25C0A88A8823E1AFFCAE270C` |
+| 012 | `7C4BB00EC972A7812F997934` |
+| 013 | `07B8E71DE51614C5C9F5CC5F` |
+| 014 | `9486DF57D983D119BA399F33` |
+| 015 | `55F125A588FC837BB4EC0F0B` |
+| 016 | `E4D1C11CAF709C596FBEBD04` |
+| 017 | `2C066AC9517025431BE74648` |
+| 018 | `D001C971CEDE39FE56C908D0` |
+| 019 | `FBD128A6C90CE7979F3C30F5` |
+| 020 | `135C84822A26D7B86ABD2CD6` |
+| 021 | `7184574E7ED9DF8AE03AFCFE` |
+| 022 | `8875AA3A086B5095FB24D068` |
+| 023 | `A4B8F46AAE1653F68F134CAF` |
+| 024 | `7F6968345BF62B15E0F708BF` |
+| 025 | `1DEADD76F89D8FAA153711E7` |
+| 026 | `2DDADFCFBC25C6D708A09946` |
+| 027 | `C612762627C32028771BB1B8` |
+| 028 | `40FD97A5D386E1A84E7E08F1` |
+| 029 | `CF9D25FE1C4377747BAC969B` |
+| 030 | `D69D2BB9ED5BF4613D624564` |
+| 031 | `39A4197C432352D9254871AC` |
+| 032 | `A177F8FB309754392D3E2826` |
+| 033 | `65BC9C00CE1B4A3719A0B445` |
+| 034 | `F6A151E2A29436BC35CA52FD` |
+| 035 | `C17C36942195450C37F64CEB` |
+| 036 | `8017364C225C6CBB750677F8` |
+| 037 | `5994FE4F4E9F87ECEC7C8602` |
+| 038 | `69BFA0F3D696A1D3A1099C2A` |
+| 039 | `4BCBCD2AAC7AE57AFCA691E3` |
+| 040 | `545093596911E8C27478FD6A` |
+| 041 | `C4CFFAA43C2BEEFBEF669A1D` |
+| 042 | `29D8616C515433FFED5485DE` |
+| 043 | `665D3432529E5CA56F81ABB2` |
+| 044 | `FF440A3FD6A65E450EC40067` |
+| 045 | `7EECB1D8D49AE7E7D0703A86` |
+| 046 | `CBCB54D827BACD04DDA8AF71` |
+| 047 | `F7515F054D4460F95BAC24F1` |
+| 048 | `FCD336D4EE25C6A0A76E640E` |
+| 049 | `D3041D2535F91EC8028D7555` |
+| 050 | `4C899DBFF9918B4E8E622516` |
+| 051 | `DC3255C58D46B82ADD6E418C` |
+| 052 | `AB81C3C3DA1869059CA5EAB0` |
+| 053 | `36259C9606FDC3BB7FF8D4A4` |
+| 054 | `A2CDA136E8077AEB0DCE5455` |
+| 055 | `16908952DC633552F9632983` |
+| 056 | `51DCCA4B6FDF6AD20FC2DB5D` |
+| 057 | `9D7280B5F80C21D5646573F0` |
+| 058 | `E9B32B1F97436420EED28210` |
+| 059 | `457888523508C394AD6D9242` |
+| 060 | `6ABFE6B8F0F93BBF744DEB17` |
+| 061 | `7126816D23643BEBE1E21B93` |
+| 062 | `999DC813F8E4551D0C304B65` |
+| 063 | `671200C6837DA5FB583DCE25` |
+| 064 | `730868605CFAF4BA5C7F6BA4` |
+| 065 | `735297B4932D8B2E090E781E` |
+| 066 | `5FF009B1EBCD2DD811D9AC6F` |
+| 067 | `68D588FCDDF5E0AD7F1A4B8E` |
+| 068 | `EE3DFC04894B22E1780AC444` |
+| 069 | `0696E6B329DAD2A061F9588D` |
+| 070 | `0FEBE87C312C039A9D8E3A83` |
+| 071 | `FD7F0F6FBF3BE71376730E73` |
+| 072 | `FDD0F3059AFD3AFDE3AF91DA` |
+| 073 | `80B7BCA804DF7D236D38B8CE` |
+| 074 | `DBE0932B7AC335F6E46966E6` |
+| 075 | `9135C6EF73E5D252FEDE6827` |
+| 076 | `52177B3D989890208DEADB37` |
+| 077 | `A247DFEB7FF83875A4EACD3D` |
+| 078 | `9D55AC6E4D584D0E50B6973E` |
+| 079 | `F219C4C2F17639F804C5A547` |
+| 080 | `75B0EE8E1AB6EEA1BCE0CA5D` |
+| 081 | `030850C6120EAA2F606AD2B4` |
+| 082 | `640ABD892124E14C1E629B99` |
+| 083 | `18B8C285AEF0BCFB8785AE3A` |
+| 084 | `9027E5C55606BBFFF09196FD` |
+| 085 | `730A01C931C62106E8C01F51` |
+| 086 | `88F330CE768D9DB05B89AF0D` |
+| 087 | `7B952B17B7CDE41B7C61BED9` |
+| 088 | `67A305D7F594AE1FBCD4676B` |
+| 089 | `361CA091DBC64D5AF5530986` |
+| 090 | `9070A2E1D15C32F105D7D6A9` |
+| 091 | `FA6DEC47C700780CB0C9E20B` |
+| 092 | `31FE277383A795A6C74180D4` |
+| 093 | `E6280B68FD92CC844FB877D8` |
+| 094 | `044ABE0E26FA99DF6E912464` |
+| 095 | `B75EEBE40ECCB63E4013AC5D` |
+| 096 | `E86569611F0ABA8516483A8E` |
+| 097 | `F9F946F3F3B85FA7D5015A65` |
+| 098 | `2958728550C557A72B7C76E6` |
+| 099 | `752BE67FCA284A208252BDD5` |
+| 100 | `3AAB2F8E81206E054259A113` |
+
+---
+
+<details>
+<summary>历史批次：2026-11-07 首批 100 张 1 天体验卡 / Previous batch: 100 one-day keys (2026-11-07)</summary>
 
 ## 卡密列表 / Key list
 
@@ -128,3 +236,5 @@ This batch is separate from the bot inventory. For further daily trial keys, joi
 | 098 | `63E250BE44560AE74A71C943` |
 | 099 | `8F553C3E4C299A81A95123AA` |
 | 100 | `1F3FC8EDE96DC4F5AB56F6C1` |
+
+</details>

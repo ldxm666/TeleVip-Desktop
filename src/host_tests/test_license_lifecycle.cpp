@@ -39,5 +39,14 @@ int main() {
         assert(features.preferred(0) == expected);
         assert(features.resume() == expected);
     }
+    assert(should_retry_direct_winhttp(12002));
+    assert(should_retry_direct_winhttp(12029));
+    assert(should_retry_direct_winhttp(12175));
+    assert(!should_retry_direct_winhttp(0));
+    assert(compute_lease_seconds(2000, 1000, 86400) == 1000);
+    assert(compute_lease_seconds(1000 + 86400, 1000, 86400) == 86400);
+    assert(compute_lease_seconds(1000 + 86400 + 300, 1000, 86400) == 86400);
+    assert(compute_lease_seconds(1000 + 86400 + 601, 1000, 86400) == 0);
+    assert(compute_lease_seconds(1000, 1000, 86400) == 0);
     std::cout << "license lifecycle: recoverable sessions, bounded backoff, Retry-After, real rejection and 100 preference pause/resume cycles passed\n";
 }

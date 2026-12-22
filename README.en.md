@@ -1,9 +1,9 @@
 <p align="center"><img src="assets/cover-en.png" alt="TeleVip Native — a native Windows client" width="100%"></p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 <h1 align="center">TeleVip Native</h1>
-<p align="center">A native Windows control panel for Telegram Desktop enhancements</p>
+<p align="center">A native Windows control panel for Telegram Desktop enhancements · <b>Built for Telegram Desktop 7.3.5 (Windows x64)</b></p>
 <p align="center"><img src="assets/badges-en.png" alt="Windows x64 · MIT desktop source · Private Hook core" width="680"></p>
-<p align="center"><a href="https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.11.11.1"><b>Download the stable release</b></a>　·　<a href="TRIAL_KEYS.md"><b>100 free trial keys</b></a>　·　<a href="https://t.me/MapAdkillerr">Join the release channel</a>　·　<a href="#free-license-keys">Free keys</a>　·　<a href="#help-and-feedback">Help</a></p>
+<p align="center"><a href="https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.12.22.1"><b>Download v2026.12.22.1 Stable</b></a>　·　<a href="#supported-telegram-version--installers"><b>Telegram 7.3.5 Installers</b></a>　·　<a href="TRIAL_KEYS.md#claim-and-use"><b>100 Free 7-Day Weekly Keys</b></a>　·　<a href="https://t.me/MapAdkillerr">Release channel</a>　·　<a href="#help-and-feedback">Help</a></p>
 
 ---
 
@@ -11,7 +11,25 @@ TeleVip Native brings feature controls, online licensing and common tools into o
 
 > **Desktop source is now public under MIT; the core Hook remains private.** This repository includes the native interface, motion, themes, translation tools, licensing client and tests. The official Windows client remains available as a stable release. See [source scope](SOURCE_SCOPE.md) and [build instructions](BUILDING.md).
 
-> **v2026.11.11.1 stable:** fixes large empty deletion bubbles and adds immediate local numbering, bot filtering, selected-instance links, lightweight update notices and bilingual announcements. See the [changelog](CHANGELOG.en.md).
+> **v2026.12.22.1 stable:** fixes unexpected license drops (Cloudflare Tunnel HTTPS 443 routing, 24-hour signed leases, 7-day server sessions, automatic proxy-to-direct fallback, and same-device renewal fix) and overhauls Hide Online (instant post-activity offline push after sending messages/reactions/edits, reactive `self->_lastseen` drift guard, removal of idle 30-minute last-seen refreshes, multi-account support, and full MTProto wrapper unwrapping). Includes **100 free 7-day weekly keys** and **official Telegram Desktop 7.3.5 x64 installers**. See the [changelog](CHANGELOG.en.md).
+
+## Supported Telegram Version & Installers
+
+> [!IMPORTANT]
+> **Exact supported build: `Telegram Desktop 7.3.5.0` (Windows x64)**
+>
+> - **Target executable**: `Telegram.exe` (x64, version `7.3.5.0`, `250,955,816` bytes)
+> - **Verified SHA-256**: `2BD165EA75BF5588CBCB5A808321090EA6AD8D5CA4435339790A8D67F46FF1A2`
+> - **Fail-closed safety**: Low-level hooks verify exact instruction pre-images before patching. Other Telegram versions fail closed safely without crashing, though version-pinned hooks will stay inactive.
+
+Official unmodified **Telegram Desktop 7.3.5 x64** packages (mirrored directly from `telegramdesktop/tdesktop` `v7.3.5`) are attached to our [v2026.12.22.1 Release](https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.12.22.1):
+
+| Package | Filename | Direct Download |
+| --- | --- | --- |
+| **Windows x64 Installer (Recommended)** | `td-setup-win-x64-7.3.5.exe` | [Download Installer](https://github.com/ldxm666/TeleVip-Desktop/releases/download/v2026.12.22.1/td-setup-win-x64-7.3.5.exe) |
+| **Windows x64 Portable ZIP** | `td-portable-win-x64-7.3.5.zip` | [Download Portable ZIP](https://github.com/ldxm666/TeleVip-Desktop/releases/download/v2026.12.22.1/td-portable-win-x64-7.3.5.zip) |
+
+**Tip:** After installing Telegram 7.3.5, disable automatic updates under Telegram `Settings → Advanced` (or enable "Hide update prompt" in TeleVip) so Telegram does not auto-upgrade past 7.3.5.
 
 ## Explore the source
 
@@ -23,11 +41,11 @@ Hook / detour implementations, injection, target memory patches and production I
 
 ## Free license keys
 
-### Option 1: Claim directly on GitHub — first 100 keys
+### Option 1: Claim directly on GitHub — 100 new 7-day weekly keys (2026-12-22)
 
-🎁 **[Open the free trial key list →](TRIAL_KEYS.md#claim-and-use)**
+🎁 **[Open the 100 free weekly key list →](TRIAL_KEYS.md#claim-and-use)**
 
-No group membership is required for this public batch. Each key lasts **24 hours from first activation**, binds to one Windows device and is available first come, first served. Claim status is not updated live.
+No group membership is required for this public batch. Each key lasts **7 days (168 hours) from first activation**, binds to one Windows device, supports seamless same-device restarts and renewal, and is available first come, first served. Claim status is not updated live.
 
 ### Option 2: Daily bot check-in
 

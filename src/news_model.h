@@ -6,7 +6,7 @@
 #include <algorithm>
 
 namespace tv::news {
-inline constexpr char kVersion[] = "2026.11.11.1";
+inline constexpr char kVersion[] = "2026.12.22.1";
 inline std::optional<std::array<unsigned, 4>> version_parts(const std::string& value) {
     std::array<unsigned, 4> parts{}; size_t pos = 0;
     for (unsigned i = 0; i < 4; ++i) {

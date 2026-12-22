@@ -1,9 +1,9 @@
 <p align="center"><img src="assets/cover.png" alt="TeleVip Native — Windows 原生客户端" width="100%"></p>
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 <h1 align="center">TeleVip Native</h1>
-<p align="center">面向 Telegram Desktop 的 Windows 原生增强控制台 --最佳支持7.3.5 x64</p>
+<p align="center">面向 Telegram Desktop 的 Windows 原生增强控制台 · <b>精确适配 Telegram Desktop 7.3.5 (Windows x64)</b></p>
 <p align="center"><img src="assets/badges.png" alt="Windows x64 · MIT 桌面源码 · 核心 Hook 私有" width="680"></p>
-<p align="center"><a href="https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.11.11.1"><b>下载正式版</b></a>　·　<a href="TRIAL_KEYS.md"><b>100 张免费体验卡</b></a>　·　<a href="https://t.me/MapAdkillerr">加入发布频道</a>　·　<a href="#免费卡密">免费卡密</a>　·　<a href="#问题与反馈">使用帮助</a></p>
+<p align="center"><a href="https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.12.22.1"><b>下载 v2026.12.22.1 正式版</b></a>　·　<a href="#支持的-telegram-版本与安装包"><b>下载 Telegram 7.3.5 安装包</b></a>　·　<a href="TRIAL_KEYS.md"><b>100 张免费 7 天周卡</b></a>　·　<a href="https://t.me/MapAdkillerr">加入发布频道</a>　·　<a href="#问题与反馈">使用帮助</a></p>
 
 ---
 
@@ -11,7 +11,25 @@ TeleVip Native 将功能控制、授权验证与常用工具整合在一个原�
 
 > **桌面层现已采用 MIT 开源，核心 Hook 继续私有。** 本仓库公开原生界面、动效、主题、翻译工具、授权客户端与测试，并提供官方 Windows 正式版。请查看 [源码范围](SOURCE_SCOPE.md) 与 [构建说明](BUILDING.md)。
 
-> **v2026.11.11.1 正式版：**修复删除后的大块空白，优化连续序号与删除通知，加入机器人过滤、所选实例链接路由、轻量版本通知及双语公告。详见 [更新记录](CHANGELOG.md)。
+> **v2026.12.22.1 正式版：**彻底修复激活后掉授权（支持 Cloudflare 隧道 443 接入、24 小时签名租约、7 天会话保持、系统代理/直连自动回退、修复同设备续期被误拒），并全面升级「隐藏在线」（发消息/回复/表情反应后 1 秒内瞬时补发离线、移除空闲 30 分钟盲刷、新增 `self->_lastseen` 在线漂移实时反制、多账号支持与完整 TL 包装解包）。附带 **100 张免费 7 天周卡** 与 **Telegram Desktop 7.3.5 x64 官方原版安装包**。详见 [更新记录](CHANGELOG.md)。
+
+## 支持的 Telegram 版本与安装包
+
+> [!IMPORTANT]
+> **仅支持并完整验证于：`Telegram Desktop 7.3.5.0`（Windows x64）**
+>
+> - **目标程序**：`Telegram.exe`（64 位，版本 `7.3.5.0`，大小 `250,955,816` 字节）
+> - **校验 SHA-256**：`2BD165EA75BF5588CBCB5A808321090EA6AD8D5CA4435339790A8D67F46FF1A2`
+> - **版本不匹配保护**：底层 Hook 在安装前会逐字节核验指令预像，若使用其他未适配的 Telegram 版本会自动安全跳过（不会强行改写内存导致崩溃），但对应高级功能不会生效。
+
+为了方便直接部署，本仓库 [v2026.12.22.1 Release 页面](https://github.com/ldxm666/TeleVip-Desktop/releases/tag/v2026.12.22.1) 已同步提供 **Telegram Desktop 7.3.5 x64 官方原版安装包与绿色便携版**（来源于 `telegramdesktop/tdesktop` 官方 v7.3.5 发行版，未经任何修改）：
+
+| 安装包类型 | 文件名 | 直接下载 |
+| --- | --- | --- |
+| **Windows x64 安装版（推荐）** | `td-setup-win-x64-7.3.5.exe` | [点击下载安装版](https://github.com/ldxm666/TeleVip-Desktop/releases/download/v2026.12.22.1/td-setup-win-x64-7.3.5.exe) |
+| **Windows x64 绿色便携版** | `td-portable-win-x64-7.3.5.zip` | [点击下载便携版](https://github.com/ldxm666/TeleVip-Desktop/releases/download/v2026.12.22.1/td-portable-win-x64-7.3.5.zip) |
+
+**强烈建议**：安装好 Telegram 7.3.5 后，在 Telegram `设置 → 高级` 中关闭自动更新，或在 TeleVip 中开启「隐藏更新提示」，避免 Telegram 自动升级到未适配版本。
 
 ## 从源码开始
 
@@ -23,11 +41,11 @@ Hook / detour 实现、DLL 注入、目标内存补丁及生产 IPC 保持私有
 
 ## 免费卡密
 
-### 方式一：GitHub 直接领取（首批 100 张）
+### 方式一：GitHub 直接领取（2026-12-22 新增 100 张 7 天周卡）
 
-🎁 **[打开免费体验卡密列表 →](TRIAL_KEYS.md)**
+🎁 **[打开 100 张免费 7 天周卡列表 →](TRIAL_KEYS.md)**
 
-无需先加入群组，选一张卡密即可体验。每张卡首次激活起 **24 小时**有效，绑定一台 Windows 设备，先到先得；列表不实时更新使用状态。
+无需先加入群组，选一张周卡卡密即可体验。每张卡首次激活起 **7 天（168 小时）** 有效，绑定一台 Windows 设备，有效期内同一设备可随时重启与自动续期，先到先得；列表不实时更新使用状态。
 
 ### 方式二：机器人每日签到
 
